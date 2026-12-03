@@ -30,6 +30,7 @@ from typing import (
 import flask
 import openeo
 import openeo.rest
+import openeo.rest.job
 import openeo_driver.errors
 import openeo_driver.util.changelog
 import openeo_driver.util.view_helpers
@@ -489,6 +490,16 @@ class JobIdMapping:
                 backend_id, backend_job_id = aggregator_job_id.split("-", maxsplit=1)
                 return backend_job_id, backend_id
         raise JobNotFoundException(job_id=aggregator_job_id)
+
+
+def _result_asset_metadata(asset: openeo.rest.job.ResultAsset) -> dict:
+    """Internal batch job result asset metadata (for openeo_driver) of a result asset from an upstream back-end."""
+    metadata = {**asset.metadata, BatchJobs.ASSET_PUBLIC_HREF: asset.href}
+    if asset.href:
+        # Asset is served by its upstream back-end, so its path relative to the upstream job's results
+        # is meaningless here (and not necessarily unique, e.g. across sub-jobs of a partitioned job).
+        metadata.pop(BatchJobs.ASSET_LOCAL_PATH, None)
+    return metadata
 
 
 def pass_through_api_error(error: openeo.rest.OpenEoApiError) -> openeo_driver.errors.OpenEOApiException:
@@ -1242,7 +1253,7 @@ class AggregatorBatchJobs(BatchJobs):
         ):
             results = con.job(backend_job_id).get_results()
             assets = results.get_assets()
-        return {a.name: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
+        return {a.name: _result_asset_metadata(a) for a in assets}
 
     def get_result_metadata(self, job_id: str, user_id: str) -> BatchJobResultMetadata:
         # TODO: ideally this `get_result_metadata` is not nenecessary (was meant to be removed in #206 for #204),
@@ -1257,7 +1268,7 @@ class AggregatorBatchJobs(BatchJobs):
             metadata = results.get_metadata()
             assets = results.get_assets()
 
-        assets = {a.name: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
+        assets = {a.name: _result_asset_metadata(a) for a in assets}
         # TODO: better white/black list for links?
         links = [k for k in metadata.get("links", []) if k.get("rel") != "self"]
         return BatchJobResultMetadata(

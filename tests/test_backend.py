@@ -5,7 +5,8 @@ import re
 import pytest
 from dirty_equals import IsPartialDict
 from openeo.rest import OpenEoApiError, OpenEoApiPlainError, OpenEoRestError
-from openeo_driver.backend import ServiceMetadata
+from openeo.rest.job import ResultAsset
+from openeo_driver.backend import BatchJobs, ServiceMetadata
 from openeo_driver.errors import (
     CollectionNotFoundException,
     JobNotFoundException,
@@ -28,6 +29,7 @@ from openeo_aggregator.backend import (
     CollectionAllowList,
     JobIdMapping,
     _InternalCollectionMetadata,
+    _result_asset_metadata,
 )
 from openeo_aggregator.caching import DictMemoizer
 from openeo_aggregator.config import ProcessAllowed
@@ -2368,3 +2370,23 @@ class TestUdfRuntimes:
                 "federation:backends": ["b1"],
             },
         }
+
+
+@pytest.mark.parametrize(
+    ["href", "expected"],
+    [
+        # Upstream asset: served by upstream back-end, upstream relative path is irrelevant.
+        (
+            "https://b1.test/jobs/j-123/results/assets/2023/B04.tif",
+            {"type": "image/tiff", BatchJobs.ASSET_PUBLIC_HREF: "https://b1.test/jobs/j-123/results/assets/2023/B04.tif"},
+        ),
+        # Asset without href (e.g. partitioned job tile grid): keep relative path.
+        (None, {"type": "image/tiff", "file:local_path": "2023/B04.tif", BatchJobs.ASSET_PUBLIC_HREF: None}),
+    ],
+)
+def test_result_asset_metadata(href, expected):
+    asset = ResultAsset(
+        job=None, key="B04", href=href, metadata={"type": "image/tiff", "file:local_path": "2023/B04.tif"}
+    )
+    assert _result_asset_metadata(asset) == expected
+
