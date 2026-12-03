@@ -8,6 +8,7 @@ import flask
 from openeo.rest.job import BatchJob, ResultAsset
 from openeo.rest.models.logs import LogEntry
 from openeo.util import TimingLogger
+from openeo_driver.backend import BatchJobs
 from openeo_driver.errors import JobNotFinishedException
 from openeo_driver.users import User
 
@@ -489,8 +490,9 @@ class PartitionedJobTracker:
                 metadata = {
                     "media_type": "application/geo+json",
                     "json_response": geojson,
+                    BatchJobs.ASSET_LOCAL_PATH: "tile_grid.geojson",
                 }
-                # No href, but let openeo_driver build URL from filename.
+                # No href, but let openeo_driver build URL from its relative path ("file:local_path").
                 # TODO: Signed URL support for this asset. #41
                 assets.append(ResultAsset(job=None, key="tile_grid.geojson", href=None, metadata=metadata))
             except Exception as e:

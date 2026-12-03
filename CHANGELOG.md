@@ -9,6 +9,7 @@ The format is roughly based on [Keep a Changelog](https://keepachangelog.com/en/
 ## Work in progress: 0.52
 
 - Migrate from `setup.py` to `pyproject.toml` ([#116](https://github.com/Open-EO/openeo-aggregator/issues/116))
+- Adapt to openeo-python-driver 0.142 requiring `file:local_path` on batch job result assets (without public href), e.g. for the `tile_grid.geojson` asset of partitioned jobs ([Open-EO/openeo-geopyspark-driver#1528](https://github.com/Open-EO/openeo-geopyspark-driver/issues/1528))
 
 
 ## 0.51
