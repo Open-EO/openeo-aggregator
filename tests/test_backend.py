@@ -2378,7 +2378,10 @@ class TestUdfRuntimes:
         # Upstream asset: served by upstream back-end, upstream relative path is irrelevant.
         (
             "https://b1.test/jobs/j-123/results/assets/2023/B04.tif",
-            {"type": "image/tiff", BatchJobs.ASSET_PUBLIC_HREF: "https://b1.test/jobs/j-123/results/assets/2023/B04.tif"},
+            {
+                "type": "image/tiff",
+                BatchJobs.ASSET_PUBLIC_HREF: "https://b1.test/jobs/j-123/results/assets/2023/B04.tif",
+            },
         ),
         # Asset without href (e.g. partitioned job tile grid): keep relative path.
         (None, {"type": "image/tiff", "file:local_path": "2023/B04.tif", BatchJobs.ASSET_PUBLIC_HREF: None}),
@@ -2389,4 +2392,3 @@ def test_result_asset_metadata(href, expected):
         job=None, key="B04", href=href, metadata={"type": "image/tiff", "file:local_path": "2023/B04.tif"}
     )
     assert _result_asset_metadata(asset) == expected
-
