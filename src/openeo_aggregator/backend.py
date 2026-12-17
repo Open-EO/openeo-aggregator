@@ -498,7 +498,7 @@ def _result_asset_metadata(asset: openeo.rest.job.ResultAsset) -> dict:
     if asset.href:
         # Asset is served by its upstream back-end, so its path relative to the upstream job's results
         # is meaningless here (and not necessarily unique, e.g. across sub-jobs of a partitioned job).
-        metadata.pop(BatchJobs.ASSET_LOCAL_PATH, None)
+        metadata.pop("file:local_path", None)
     return metadata
 
 
