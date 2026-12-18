@@ -1242,7 +1242,7 @@ class AggregatorBatchJobs(BatchJobs):
         ):
             results = con.job(backend_job_id).get_results()
             assets = results.get_assets()
-        return {a.name: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
+        return {a.key: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
 
     def get_result_metadata(self, job_id: str, user_id: str) -> BatchJobResultMetadata:
         # TODO: ideally this `get_result_metadata` is not nenecessary (was meant to be removed in #206 for #204),
@@ -1257,7 +1257,7 @@ class AggregatorBatchJobs(BatchJobs):
             metadata = results.get_metadata()
             assets = results.get_assets()
 
-        assets = {a.name: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
+        assets = {a.key: {**a.metadata, **{BatchJobs.ASSET_PUBLIC_HREF: a.href}} for a in assets}
         # TODO: better white/black list for links?
         links = [k for k in metadata.get("links", []) if k.get("rel") != "self"]
         return BatchJobResultMetadata(

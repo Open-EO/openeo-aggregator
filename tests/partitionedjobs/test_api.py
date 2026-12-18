@@ -1110,12 +1110,15 @@ class TestCrossBackendSplitting:
             {
                 "id": expected_job_id,
                 "assets": {
-                    "main-1-jb-0-result.tif": {
-                        "href": "https://b1.test/v1/jobs/1-jb-0/results/1-jb-0-result.tif",
-                        "roles": ["data"],
-                        "title": "main-1-jb-0-result.tif",
-                        "type": "application/octet-stream",
-                    },
+                    # `DictSubSet`: only newer openeo_driver versions expose "file:local_path"
+                    "main-1-jb-0-result.tif": DictSubSet(
+                        {
+                            "href": "https://b1.test/v1/jobs/1-jb-0/results/1-jb-0-result.tif",
+                            "roles": ["data"],
+                            "title": "main-1-jb-0-result.tif",
+                            "type": "application/octet-stream",
+                        }
+                    ),
                 },
             }
         )
