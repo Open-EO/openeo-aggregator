@@ -477,7 +477,7 @@ class PartitionedJobTracker:
                     # TODO: when some sjob assets fail, still continue with partial results  #40
                     sjob_assets = con.job(job_id).get_results().get_assets()
                 assets.extend(
-                    ResultAsset(job=None, key=f"{sjob_id}-{a.name}", href=a.href, metadata=a.metadata)
+                    ResultAsset(job=None, key=f"{sjob_id}-{a.key}", href=a.href, metadata=a.metadata)
                     for a in sjob_assets
                 )
         _log.info(f"Collected {len(assets)} assets for {pjob_id}")
