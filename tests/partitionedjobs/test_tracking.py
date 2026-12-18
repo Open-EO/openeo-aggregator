@@ -217,6 +217,28 @@ class TestPartitionedJobTracker:
         assert dummy1.jobs[john, "1-jb-0"].history == ["created", "running", "finished"]
         assert dummy2.jobs[john, "2-jb-0"].history == ["created", "running", "finished"]
 
+    def test_get_assets(self, pjob, zk_db, zk_tracker, flask_request, dummy1, dummy2, john):
+        pjob_id = zk_tracker.create(pjob=pjob, user_id=john, flask_request=flask_request)
+        zk_tracker.start_sjobs(pjob_id=pjob_id, user_id=john, flask_request=flask_request)
+        dummy1.set_job_status(john, "1-jb-0", "finished")
+        dummy1.setup_assets(job_id="1-jb-0", assets=["result.tif"])
+        dummy2.set_job_status(john, "2-jb-0", "finished")
+        dummy2.setup_assets(job_id="2-jb-0", assets=["result.tif"], with_local_path=False)
+        zk_tracker.sync(pjob_id=pjob_id, user_id=john, flask_request=flask_request)
+
+        assets = zk_tracker.get_assets(user_id=john, pjob_id=pjob_id, flask_request=flask_request)
+
+        assert {a.key: (a.href, a.metadata) for a in assets} == {
+            "0000-result.tif": (
+                dummy1.backend_url + "/jobs/1-jb-0/results/result.tif",
+                {"href": dummy1.backend_url + "/jobs/1-jb-0/results/result.tif", "file:local_path": "0000-result.tif"},
+            ),
+            "0001-result.tif": (
+                dummy2.backend_url + "/jobs/2-jb-0/results/result.tif",
+                {"href": dummy2.backend_url + "/jobs/2-jb-0/results/result.tif"},
+            ),
+        }
+
     def test_sync_with_error(self, pjob, zk_db, zk_tracker, flask_request, dummy1, dummy2, john):
         # Create
         pjob_id = zk_tracker.create(pjob=pjob, user_id=john, flask_request=flask_request)

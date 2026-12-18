@@ -444,6 +444,17 @@ class PartitionedJobTracker:
 
         return job_metadata
 
+    @staticmethod
+    def _sjob_asset_metadata(sjob_id: str, metadata: dict) -> dict:
+        """
+        Prefix an upstream asset's relative path with its subjob id (like its asset key)
+        so it is unique across subjobs.
+        """
+        local_path = metadata.get("file:local_path")
+        if local_path:
+            metadata = {**metadata, "file:local_path": f"{sjob_id}-{local_path}"}
+        return metadata
+
     def get_assets(self, user_id: str, pjob_id: str, flask_request: flask.Request) -> List[ResultAsset]:
         # TODO: do a sync if latest sync is too long ago?
         pjob_metadata = self._db.get_pjob_metadata(user_id=user_id, pjob_id=pjob_id)
@@ -477,7 +488,12 @@ class PartitionedJobTracker:
                     # TODO: when some sjob assets fail, still continue with partial results  #40
                     sjob_assets = con.job(job_id).get_results().get_assets()
                 assets.extend(
-                    ResultAsset(job=None, key=f"{sjob_id}-{a.key}", href=a.href, metadata=a.metadata)
+                    ResultAsset(
+                        job=None,
+                        key=f"{sjob_id}-{a.key}",
+                        href=a.href,
+                        metadata=self._sjob_asset_metadata(sjob_id=sjob_id, metadata=a.metadata),
+                    )
                     for a in sjob_assets
                 )
         _log.info(f"Collected {len(assets)} assets for {pjob_id}")

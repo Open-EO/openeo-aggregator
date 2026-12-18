@@ -107,11 +107,16 @@ class DummyBackend:
     def get_job_status(self, user_id: str, job_id: str):
         return self.get_job_data(user_id, job_id).history[-1]
 
-    def setup_assets(self, job_id: str, assets: List[str] = None):
+    def setup_assets(self, job_id: str, assets: List[str] = None, with_local_path: bool = True):
         """Mock `GET /jobs/{}/results` response with fake assets"""
         if assets is None:
             assets = ["preview.png", "result.tif"]
-        results = {"assets": {a: {"href": self.backend_url + f"/jobs/{job_id}/results/{a}"} for a in assets}}
+        results = {"assets": {}}
+        for a in assets:
+            asset = {"href": self.backend_url + f"/jobs/{job_id}/results/{a}"}
+            if with_local_path:
+                asset["file:local_path"] = a
+            results["assets"][a] = asset
         self.requests_mock.get(self.backend_url + f"/jobs/{job_id}/results", json=results)
 
     def _handle_get_jobs(self, request: requests.Request, context):
